@@ -1,0 +1,20 @@
+name: qgnn
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - numpy=1.24.*
+  - matplotlib
+  - networkx
+  - rdkit
+  - pip
+  - pip:
+      # Modern PyG (>=2.5) no longer needs the separate torch-scatter/
+      # torch-sparse wheels for the layers used here (GCNConv, pooling),
+      # so plain pip installs are sufficient.
+      - torch==2.12.0
+      - torch_geometric==2.8.0
+      - pennylane==0.42.3
+      - pyyaml==6.0.3
+      - pytest==9.0.3

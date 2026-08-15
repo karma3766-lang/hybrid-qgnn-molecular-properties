@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+env/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data — large files; downloaded/generated locally only.
+# Anchored with a leading slash so it matches the repo-root data/ dir ONLY,
+# not the src/data/ source package.
+/data/
+*.sdf
+*.sdf.csv
+
+# Model checkpoints and training artifacts
+*.pt
+*.ckpt
+checkpoints/
+
+# Pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor / OS / tooling
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+
+# --- Not part of this public WIP repo (kept local only) ---
+# The qgnn/ tree and its writeups are a separate, later effort and are
+# intentionally excluded from this repository.
+qgnn/
+FINAL_RESEARCH_REVIEW.md
+research_report_dataset.md
+run_all.sh

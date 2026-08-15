@@ -1,0 +1,16 @@
+# Configuration for the quantum circuit prototype.
+
+circuit:
+  n_qubits: 4
+  n_layers: 2
+  device: "default.qubit"
+  diff_method: "backprop"
+  interface: "torch"
+
+encoding:
+  method: "angle"         # "angle" | "amplitude" (angle is the Week 2 default)
+  scale_to_pi: true       # Normalise features to [-pi, pi] before encoding
+
+training:
+  lr: 0.01
+  optimisation_steps: 10

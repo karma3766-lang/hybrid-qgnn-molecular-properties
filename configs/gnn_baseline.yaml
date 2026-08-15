@@ -1,0 +1,21 @@
+# Configuration for the classical GNN baseline experiment.
+# Used by experiments/run_gnn_baseline.py (can also be loaded programmatically).
+
+data:
+  root: "data/raw"
+  target: "gap"           # QM9 property to predict (HOMO-LUMO gap)
+  subset_size: 1000       # Number of molecules; set to null for full dataset
+  batch_size: 32
+  val_split: 0.1
+  test_split: 0.1
+  seed: 42
+
+model:
+  hidden_channels: 64
+  out_channels: 1
+  dropout: 0.0
+
+training:
+  epochs: 50
+  lr: 0.001
+  patience: 10           # Early stopping patience (epochs)
