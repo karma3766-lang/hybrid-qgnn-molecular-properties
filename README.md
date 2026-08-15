@@ -172,9 +172,6 @@ no-download check in step 1 is the sub-minute end-to-end verification.
 
 ## Known issues / notes
 
-- **QM9 target units:** PyTorch Geometric returns QM9 `homo`/`lumo`/`gap` in **eV**, but
-  `src/data/dataset.py` and `experiments/run_gnn_baseline.py` currently label/print them
-  as "Ha" (Hartree). The numbers are eV; the label is wrong. (Flagged, not yet fixed.)
 - **Device:** `src/models/train.py` selects CUDA-or-CPU and does not use Apple MPS, so on
   Apple Silicon it trains on CPU. Fine for the small subsets used here.
 - **No target normalization** in the baseline training loop yet, so raw-scale MAE values

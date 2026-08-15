@@ -15,19 +15,22 @@ from torch_geometric.datasets import QM9
 from torch_geometric.loader import DataLoader
 
 
-# QM9 property indices (0-based)
+# QM9 property indices (0-based).
+# NOTE on units: PyTorch Geometric's QM9 loader already converts the energy
+# targets from Hartree to eV during processing, so the values returned here for
+# homo/lumo/gap/zpve/U0/U/H/G are in eV — not Hartree.
 QM9_PROPERTIES = {
     "mu":         0,   # Dipole moment (Debye)
     "alpha":      1,   # Isotropic polarizability (Bohr^3)
-    "homo":       2,   # HOMO energy (Ha)
-    "lumo":       3,   # LUMO energy (Ha)
-    "gap":        4,   # HOMO-LUMO gap (Ha)
+    "homo":       2,   # HOMO energy (eV)
+    "lumo":       3,   # LUMO energy (eV)
+    "gap":        4,   # HOMO-LUMO gap (eV)
     "r2":         5,   # Electronic spatial extent (Bohr^2)
-    "zpve":       6,   # Zero-point vibrational energy (Ha)
-    "U0":         7,   # Internal energy at 0 K (Ha)
-    "U":          8,   # Internal energy at 298.15 K (Ha)
-    "H":          9,   # Enthalpy at 298.15 K (Ha)
-    "G":         10,   # Free energy at 298.15 K (Ha)
+    "zpve":       6,   # Zero-point vibrational energy (eV)
+    "U0":         7,   # Internal energy at 0 K (eV)
+    "U":          8,   # Internal energy at 298.15 K (eV)
+    "H":          9,   # Enthalpy at 298.15 K (eV)
+    "G":         10,   # Free energy at 298.15 K (eV)
     "Cv":        11,   # Heat capacity at 298.15 K (cal/mol/K)
 }
 

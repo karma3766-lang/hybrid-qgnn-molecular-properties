@@ -100,8 +100,8 @@ def main() -> None:
     best_val_mae = min(history["val_mae"])
     print()
     print("=" * 60)
-    print(f"  Best Val MAE : {best_val_mae:.4f} Ha")
-    print(f"  Test MAE     : {test_mae:.4f} Ha")
+    print(f"  Best Val MAE : {best_val_mae:.4f} eV")
+    print(f"  Test MAE     : {test_mae:.4f} eV")
     print("=" * 60)
     print("\nBaseline run complete.")
 
