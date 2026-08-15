@@ -35,6 +35,33 @@ QM9_PROPERTIES = {
 }
 
 
+class TargetNormalizer:
+    """
+    Per-target standardizer for regression labels: ``(y - mean) / std``.
+
+    Fitted on the training split only (to avoid train/val/test leakage). The
+    transform is invertible so predictions can be mapped back to the target's
+    original units for reporting.
+
+    Args:
+        mean: Mean of the training targets.
+        std:  Standard deviation of the training targets (guarded to be > 0).
+    """
+
+    def __init__(self, mean: float, std: float) -> None:
+        self.mean = float(mean)
+        # Guard against a degenerate (near-constant) target column.
+        self.std = float(std) if float(std) > 1e-12 else 1.0
+
+    def transform(self, y: torch.Tensor) -> torch.Tensor:
+        """Standardize targets to zero mean / unit variance."""
+        return (y - self.mean) / self.std
+
+    def inverse_transform(self, y: torch.Tensor) -> torch.Tensor:
+        """Map standardized values (e.g. model predictions) back to original units."""
+        return y * self.std + self.mean
+
+
 def load_qm9(
     root: str = "data/raw",
     target: str = "gap",
@@ -43,9 +70,10 @@ def load_qm9(
     val_split: float = 0.1,
     test_split: float = 0.1,
     seed: int = 42,
-) -> Tuple[DataLoader, DataLoader, DataLoader]:
+    normalize: bool = True,
+) -> Tuple[DataLoader, DataLoader, DataLoader, TargetNormalizer]:
     """
-    Load QM9 and return train/val/test DataLoaders.
+    Load QM9 and return train/val/test DataLoaders plus a target normalizer.
 
     The dataset is downloaded automatically on first run to ``root``.
 
@@ -57,9 +85,17 @@ def load_qm9(
         val_split:   Fraction of data reserved for validation.
         test_split:  Fraction of data reserved for testing.
         seed:        Random seed for reproducible splits.
+        normalize:   If True, standardize the target using statistics computed
+                     from the training split only, and apply the same transform
+                     to val/test. If False, targets are left in original units.
 
     Returns:
-        (train_loader, val_loader, test_loader)
+        (train_loader, val_loader, test_loader, normalizer)
+
+        ``normalizer`` is a :class:`TargetNormalizer`. When ``normalize`` is True
+        the loaders yield standardized targets and ``normalizer`` inverts them
+        back to original units for reporting; when False it is an identity
+        transform (mean 0, std 1) so callers can invoke it unconditionally.
     """
     if target not in QM9_PROPERTIES:
         raise ValueError(f"Unknown target {target!r}. Choose from: {list(QM9_PROPERTIES)}")
@@ -92,8 +128,19 @@ def load_qm9(
         dataset, [n_train, n_val, n_test], generator=generator
     )
 
+    # Fit the target normalizer on the TRAINING split only, then apply it to
+    # every split. Subsets reference the same Data objects in ``dataset``, so
+    # transforming ``dataset`` in place updates what all three loaders yield.
+    if normalize:
+        train_targets = torch.cat([d.y for d in train_data], dim=0)  # [n_train, 1]
+        normalizer = TargetNormalizer(train_targets.mean().item(), train_targets.std().item())
+        for data in dataset:
+            data.y = normalizer.transform(data.y)
+    else:
+        normalizer = TargetNormalizer(mean=0.0, std=1.0)  # identity
+
     train_loader = DataLoader(train_data, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_data, batch_size=batch_size, shuffle=False)
     test_loader = DataLoader(test_data, batch_size=batch_size, shuffle=False)
 
-    return train_loader, val_loader, test_loader
+    return train_loader, val_loader, test_loader, normalizer

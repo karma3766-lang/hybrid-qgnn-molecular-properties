@@ -41,7 +41,7 @@ def test_qm9_subset_end_to_end():
     device = torch.device("cpu")  # tiny subset — CPU is fastest and most portable
 
     # 32 molecules is enough to form a couple of batches for train/val/test.
-    train_loader, val_loader, _ = load_qm9(
+    train_loader, val_loader, _, normalizer = load_qm9(
         root=_QM9_ROOT,
         target="gap",
         subset_size=32,
@@ -53,9 +53,10 @@ def test_qm9_subset_end_to_end():
     model = MoleculeGNN(in_channels=in_channels, hidden_channels=16)
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
 
-    # One training epoch, then one evaluation pass. Both must return finite MAEs.
-    train_mae = train_epoch(model, train_loader, optimizer, device)
-    val_mae = evaluate(model, val_loader, device)
+    # One training epoch, then one evaluation pass. Both must return finite MAEs
+    # (reported in original target units via the normalizer).
+    train_mae = train_epoch(model, train_loader, optimizer, device, normalizer)
+    val_mae = evaluate(model, val_loader, device, normalizer)
 
     assert train_mae == train_mae and train_mae >= 0, "train MAE is NaN/negative"
     assert val_mae == val_mae and val_mae >= 0, "val MAE is NaN/negative"

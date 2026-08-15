@@ -55,7 +55,7 @@ def main() -> None:
 
     # --- Data ---
     print("Loading QM9 subset...")
-    train_loader, val_loader, test_loader = load_qm9(
+    train_loader, val_loader, test_loader, normalizer = load_qm9(
         root=CONFIG["data_root"],
         target=CONFIG["target"],
         subset_size=CONFIG["subset_size"],
@@ -93,10 +93,11 @@ def main() -> None:
         device=device,
         patience=CONFIG["patience"],
         verbose=True,
+        normalizer=normalizer,
     )
 
-    # --- Final evaluation ---
-    test_mae = evaluate(model, test_loader, device)
+    # --- Final evaluation (MAE reported in original units via the normalizer) ---
+    test_mae = evaluate(model, test_loader, device, normalizer)
     best_val_mae = min(history["val_mae"])
     print()
     print("=" * 60)

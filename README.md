@@ -58,7 +58,7 @@ flowchart LR
 | Layer | What it does | Module |
 |---|---|---|
 | Molecular graph | RDKit parses SMILES; atoms → 11-dim node features, bonds → 7-dim edge features | `src/data/mol_graph.py` |
-| Dataset | Loads QM9 (subset), selects one target, splits train/val/test | `src/data/dataset.py` |
+| Dataset | Loads QM9 (subset), selects one target, splits train/val/test, standardizes the target | `src/data/dataset.py` |
 | Classical GNN | 3-layer GCN + global mean pool + 2-layer MLP readout | `src/models/gnn.py` |
 | Training | Adam + `ReduceLROnPlateau` + early stopping, MAE loss | `src/models/train.py` |
 | Quantum circuit | 4-qubit angle-encoding VQC, PauliZ readout, autograd-compatible (**standalone**) | `src/quantum/circuit.py` |
@@ -164,7 +164,7 @@ no-download check in step 1 is the sub-minute end-to-end verification.
 2. **Matched comparison** — benchmark the hybrid model against a classical encoder of
    equal parameter count, so any effect is attributable to the quantum part rather than
    added capacity.
-3. **Stronger baselines** — add a `GINConv` variant and proper target normalization.
+3. **Stronger baselines** — add a `GINConv` variant.
 4. **Scale up** — move from the 1k-molecule subset to the full QM9 with multi-seed runs
    and reported error bars.
 
@@ -174,8 +174,6 @@ no-download check in step 1 is the sub-minute end-to-end verification.
 
 - **Device:** `src/models/train.py` selects CUDA-or-CPU and does not use Apple MPS, so on
   Apple Silicon it trains on CPU. Fine for the small subsets used here.
-- **No target normalization** in the baseline training loop yet, so raw-scale MAE values
-  are large; add standardization before drawing any conclusions.
 
 ---
 
