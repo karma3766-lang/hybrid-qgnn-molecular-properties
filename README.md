@@ -184,4 +184,4 @@ no-download check in step 1 is the sub-minute end-to-end verification.
 
 ## License
 
-_No license chosen yet — add one before making this repository public._
+Released under the [MIT License](LICENSE). © 2026 Karmanya Yogi.
